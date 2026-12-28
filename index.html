@@ -3,7 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PULSE — Metronome</title>
+<title>PULSE — Precision Metronome</title>
+<meta name="description" content="Free online metronome: 16 synthesized voices, classic pendulum, 20–400 BPM, count-in, polyrhythms, tempo ramp. Works offline, no tracking.">
+<meta name="theme-color" content="#F9F5F3">
+<link rel="canonical" href="https://metronome-webapp.vercel.app/">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PULSE">
+<meta property="og:title" content="PULSE — Precision Metronome">
+<meta property="og:description" content="Free online metronome: 16 synthesized voices, classic pendulum, 20–400 BPM, count-in, polyrhythms, tempo ramp. Works offline, no tracking.">
+<meta property="og:url" content="https://metronome-webapp.vercel.app/">
+<meta property="og:image" content="https://metronome-webapp.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PULSE — Precision Metronome">
+<meta name="twitter:description" content="Free online metronome: 16 synthesized voices, classic pendulum, 20–400 BPM, count-in, polyrhythms, tempo ramp. Works offline, no tracking.">
+<meta name="twitter:image" content="https://metronome-webapp.vercel.app/og.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PULSE — Precision Metronome","url":"https://metronome-webapp.vercel.app/","description":"Free online metronome: 16 synthesized voices, classic pendulum, 20–400 BPM, count-in, polyrhythms, tempo ramp. Works offline, no tracking.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["16 synthesized voices","Classic pendulum and 8 visual modes","20–400 BPM","Count-in","Polyrhythms","Tempo ramp","Named presets and share links","Offline PWA"]}</script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F9F5F3'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23EA580C'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -158,7 +175,8 @@ input,select{caret-color:var(--accent-focus)}
 .wrap{max-width:29rem;margin:0 auto;padding:var(--space-8) var(--space-5)}
 header{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);
   margin-bottom:var(--space-5);padding:0 2px}
-.logo{font-size:var(--type-micro);font-weight:600;letter-spacing:var(--track-caps)}
+.logo{font-size:var(--type-micro);font-weight:600;letter-spacing:var(--track-caps);margin:0}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .status{display:flex;align-items:center;gap:var(--space-2);font-size:var(--type-micro);
   letter-spacing:var(--track-caps);color:var(--text-secondary)}
 .led{width:6px;height:6px;border-radius:var(--radius-pill);background:var(--text-secondary);flex:none}
@@ -216,6 +234,13 @@ header{display:flex;align-items:center;justify-content:space-between;gap:var(--s
 .pendulum{display:none;justify-content:center;margin:calc(var(--space-2)*-1) 0 var(--space-8)}
 .pendulum.show{display:flex}
 .pendulum svg{width:210px;height:96px;display:block}
+.classic{display:none;justify-content:center;margin:calc(var(--space-2)*-1) 0 var(--space-8)}
+.classic.show{display:flex}
+.classic svg{width:168px;height:146px;display:block}
+.audio-error{display:none;align-items:center;justify-content:center;gap:var(--space-2);flex-wrap:wrap;
+  background:var(--accent-tint);border:1px solid var(--accent-focus);border-radius:var(--radius-md);
+  padding:var(--space-2) var(--space-3);margin:0 0 var(--space-3);font-size:var(--type-micro);color:var(--text-primary)}
+.audio-error.show{display:flex}
 .ball-wrap{display:none;justify-content:center;margin:calc(var(--space-2)*-1) 0 var(--space-8)}
 .ball-wrap.show{display:flex}
 .ball-wrap svg{width:210px;height:64px;display:block}
@@ -318,6 +343,14 @@ kbd{font-family:var(--font-mono);background:var(--surface-raised);border:1px sol
   border-radius:var(--radius-md);font-size:var(--type-body);opacity:0;pointer-events:none;
   transition:opacity var(--motion-base),transform var(--motion-base)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.search{width:100%;background:var(--surface-subtle);border:0;border-radius:var(--radius-md);
+  padding:var(--space-2) var(--space-3);font-size:var(--type-micro);min-height:2.25rem;margin-bottom:var(--space-2)}
+.txt{background:var(--surface-subtle);border:0;border-radius:var(--radius-md);padding:var(--space-1) var(--space-2);
+  font-size:var(--type-micro);min-height:2rem;min-width:0;flex:1}
+.hide{display:none!important}
+.log-bars{display:inline-flex;align-items:flex-end;gap:2px;height:16px}
+.log-bars span{width:6px;border-radius:2px;background:var(--border-subtle)}
+.log-bars span.has{background:var(--accent-spark)}
 @media(max-width:460px){
   .wrap{padding:var(--space-5) var(--space-3)}
   .card{padding:var(--space-5) var(--space-3) var(--space-3)}
@@ -338,7 +371,7 @@ kbd{font-family:var(--font-mono);background:var(--surface-raised);border:1px sol
 <body>
 <div class="wrap">
   <header>
-    <span class="logo">PULSE</span>
+    <h1 class="logo">PULSE<span class="sr-only"> — precision online metronome</span></h1>
     <div class="header-right">
       <span class="status" role="status" aria-live="polite"><span class="led" id="led"></span><span id="statusText">READY</span></span>
       <button class="theme-btn" id="themeBtn" title="Cycle color theme" aria-label="Color theme"><span class="theme-dot"></span></button>
@@ -360,8 +393,25 @@ kbd{font-family:var(--font-mono);background:var(--surface-raised);border:1px sol
       <button class="play" id="playBtn" aria-label="Start metronome">▶</button>
       <button class="ghost right" id="muteBtn">MUTE</button>
     </div>
+    <div class="audio-error" id="audioError" role="alert"><span id="audioErrorText">Audio could not start.</span><button class="btn" id="audioRetryBtn">Retry</button></div>
 
-    <div class="beats" id="beatStrip" aria-label="Beat indicator"></div>
+    <div class="beats" id="beatStrip" role="group" aria-label="Beat indicator"></div>
+    <div class="classic" id="classicWrap" aria-hidden="true">
+      <svg viewBox="0 0 180 156">
+        <path d="M 62 8 L 118 8 L 158 150 L 22 150 Z" style="fill:var(--surface-subtle);stroke:var(--border-control)" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M 68 18 L 112 18 L 148 142 L 32 142 Z" style="fill:var(--surface-raised);stroke:var(--border-subtle)" stroke-width="1"/>
+        <path d="M64.6 60.8L62.2 53.2M70.8 59.1L69.0 51.3M77.1 58.0L76.0 50.0M83.6 57.2L83.0 49.3M90.0 63.0L90.0 49.0M96.4 57.2L97.0 49.3M102.9 58.0L104.0 50.0M109.2 59.1L111.0 51.3M115.4 60.8L117.8 53.2" fill="none" style="stroke:var(--text-secondary)" stroke-width="1.5" stroke-linecap="round"/>
+        <g id="classicArm" transform="rotate(0 90 144)">
+          <line x1="90" y1="144" x2="90" y2="46" style="stroke:var(--text-primary)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="90" cy="46" r="3" style="fill:var(--text-primary)"/>
+          <g id="classicWeight" transform="translate(0,65)">
+            <rect x="79" y="-8" width="22" height="16" rx="4" style="fill:var(--text-primary)"/>
+            <circle cx="90" cy="0" r="3.2" style="fill:var(--accent-spark)"/>
+          </g>
+        </g>
+        <circle cx="90" cy="144" r="4" style="fill:var(--text-primary)"/>
+      </svg>
+    </div>
     <div class="pendulum" id="pendulumWrap" aria-hidden="true">
       <svg viewBox="0 0 210 96">
         <path d="M 35 80 A 80 80 0 0 1 175 80" fill="none" style="stroke:var(--border-subtle)" stroke-width="1"/>
@@ -414,24 +464,31 @@ kbd{font-family:var(--font-mono);background:var(--surface-raised);border:1px sol
 
     <button class="more-toggle" id="moreBtn" aria-expanded="false">More ▾</button>
     <div class="more" id="morePanel">
-      <div class="row"><span class="k">Theme</span><div class="v"><div class="theme-swatches" id="themeSwatches" role="group" aria-label="Color theme"></div></div></div>
-      <div class="row"><span class="k">Accents</span><div class="pads" id="accentPads"></div></div>
-      <div class="row"><span class="k">Swing</span><div class="v"><input type="range" id="swingSlider" min="0" max="70" value="0" aria-label="Swing"><span class="inline" id="swingLabel">0%</span></div></div>
-      <div class="row"><span class="k">Polyrhythm</span><div class="v"><select id="polySelect" aria-label="Polyrhythm"><option value="off">Off</option><option value="3:2">3 over 2</option><option value="3:4">3 over 4</option><option value="4:5">4 over 5</option><option value="5:4">5 over 4</option></select></div></div>
-      <div class="row"><span class="k">Muted bars</span><div class="v"><span class="pair"><span class="inline">Audible</span><input class="mini" id="audibleBars" type="number" min="1" max="16" value="1" aria-label="Audible bars"></span><span class="pair"><span class="inline">Muted</span><input class="mini" id="mutedBars" type="number" min="0" max="16" value="1" aria-label="Muted bars"></span></div></div>
-      <div class="row"><span class="k">Tempo ramp</span><div class="v"><span class="pair"><input type="checkbox" class="toggle" id="rampEnabled" aria-label="Enable tempo ramp"><span class="inline" id="rampInfo">—</span></span></div></div>
-      <div class="row" id="rampFields" style="display:none"><span class="k">Ramp settings</span><div class="v"><span class="pair"><input class="mini" id="rampStart" type="number" min="20" max="400" value="60" title="From BPM"><span class="inline">→</span><input class="mini" id="rampTarget" type="number" min="20" max="400" value="180" title="To BPM"></span><span class="pair"><span class="inline">+</span><input class="mini" id="rampStep" type="number" min="1" max="40" value="5" title="Step BPM"><span class="inline">/ every</span></span><span class="pair"><input class="mini" id="rampEvery" type="number" min="1" max="32" value="4" title="Bars per step"><span class="inline">bars</span></span></div></div>
-      <div class="row"><span class="k">Timer</span><div class="v"><span class="pair"><input class="mini" id="timerMin" type="number" min="0" max="180" value="0" aria-label="Timer minutes"><span class="inline">min (0 = off)</span></span><span class="inline" id="sessionInfo"></span></div></div>
-      <div class="row"><span class="k">Visual</span><div class="v"><div class="seg" id="visualSeg"><button data-visual="dots" class="active">Dots</button><button data-visual="pendulum">Pendulum</button><button data-visual="ball">Ball</button><button data-visual="counter">Counter</button><button data-visual="led">LED bar</button><button data-visual="edge">Edge flash</button><button data-visual="flash">Flash-safe</button></div></div></div>
-      <div class="row"><span class="k">Offset</span><div class="v"><input type="range" id="offsetSlider" min="-300" max="300" step="5" value="0" aria-label="Visual and haptic offset"><span class="inline" id="offsetLabel">0 ms</span></div></div>
-      <div class="row"><span class="k">Haptics</span><div class="v"><span class="pair"><input type="checkbox" class="toggle" id="hapticsToggle" aria-label="Enable haptic beat"><span class="inline">Android · guide only</span></span></div></div>
-      <div class="row"><span class="k">Calibrate</span><div class="v"><button class="btn" id="calibBtn">Tap along to estimate offset</button></div></div>
+      <input class="search" id="setSearch" type="search" placeholder="Find a setting… (/)" aria-label="Find a setting" autocomplete="off">
+      <div class="row" data-k="preset library save load delete"><span class="k">Presets</span><div class="v"><select id="presetSelect" aria-label="Preset"><option value="">Choose…</option></select><button class="btn" id="presetSaveBtn">Save…</button><button class="btn" id="presetDelBtn">Delete</button></div></div>
+      <div class="row" id="presetNameRow" style="display:none" data-k="preset name"><span class="k">Preset name</span><div class="v"><input class="txt" id="presetName" type="text" maxlength="40" placeholder="e.g. 6/8 Ballad" aria-label="Preset name"><button class="btn" id="presetConfirmBtn">Save</button></div></div>
+      <div class="row" data-k="theme color colour palette appearance dark"><span class="k">Theme</span><div class="v"><div class="theme-swatches" id="themeSwatches" role="group" aria-label="Color theme"></div></div></div>
+      <div class="row" data-k="practice log streak history minutes"><span class="k">Practice</span><div class="v"><span class="inline" id="logText">No sessions yet</span><span class="log-bars" id="logBars" aria-hidden="true"></span></div></div>
+      <div class="row" data-k="accents accent beat level strong weak mute pad"><span class="k">Accents</span><div class="pads" id="accentPads"></div></div>
+      <div class="row" data-k="swing shuffle groove"><span class="k">Swing</span><div class="v"><input type="range" id="swingSlider" min="0" max="70" value="0" aria-label="Swing"><span class="inline" id="swingLabel">0%</span></div></div>
+      <div class="row" data-k="polyrhythm poly cross rhythm"><span class="k">Polyrhythm</span><div class="v"><select id="polySelect" aria-label="Polyrhythm"><option value="off">Off</option><option value="3:2">3 over 2</option><option value="3:4">3 over 4</option><option value="4:5">4 over 5</option><option value="5:4">5 over 4</option></select></div></div>
+      <div class="row" data-k="muted bars trainer audible silence"><span class="k">Muted bars</span><div class="v"><span class="pair"><span class="inline">Audible</span><input class="mini" id="audibleBars" type="number" min="1" max="16" value="1" aria-label="Audible bars"></span><span class="pair"><span class="inline">Muted</span><input class="mini" id="mutedBars" type="number" min="0" max="16" value="1" aria-label="Muted bars"></span></div></div>
+      <div class="row" data-k="tempo ramp speed increase"><span class="k">Tempo ramp</span><div class="v"><span class="pair"><input type="checkbox" class="toggle" id="rampEnabled" aria-label="Enable tempo ramp"><span class="inline" id="rampInfo">—</span></span></div></div>
+      <div class="row" id="rampFields" style="display:none" data-k="ramp settings from to step bars"><span class="k">Ramp settings</span><div class="v"><span class="pair"><input class="mini" id="rampStart" type="number" min="20" max="400" value="60" title="From BPM"><span class="inline">→</span><input class="mini" id="rampTarget" type="number" min="20" max="400" value="180" title="To BPM"></span><span class="pair"><span class="inline">+</span><input class="mini" id="rampStep" type="number" min="1" max="40" value="5" title="Step BPM"><span class="inline">/ every</span></span><span class="pair"><input class="mini" id="rampEvery" type="number" min="1" max="32" value="4" title="Bars per step"><span class="inline">bars</span></span></div></div>
+      <div class="row" data-k="timer session minutes auto stop"><span class="k">Timer</span><div class="v"><span class="pair"><input class="mini" id="timerMin" type="number" min="0" max="180" value="0" aria-label="Timer minutes"><span class="inline">min (0 = off)</span></span><span class="inline" id="sessionInfo"></span></div></div>
+      <div class="row" data-k="count-in count in lead bars prep"><span class="k">Count-in</span><div class="v"><select id="countInSelect" aria-label="Count-in"><option value="0">Off</option><option value="1">1 bar</option><option value="2">2 bars</option></select></div></div>
+      <div class="row" data-k="visual indicator display pendulum classic"><span class="k">Visual</span><div class="v"><div class="seg" id="visualSeg"><button data-visual="dots" class="active">Dots</button><button data-visual="pendulum">Pendulum</button><button data-visual="classic">Classic</button><button data-visual="ball">Ball</button><button data-visual="counter">Counter</button><button data-visual="led">LED bar</button><button data-visual="edge">Edge flash</button><button data-visual="flash">Flash-safe</button></div></div></div>
+      <div class="row" data-k="offset delay latency sync calibration"><span class="k">Offset</span><div class="v"><input type="range" id="offsetSlider" min="-300" max="300" step="5" value="0" aria-label="Visual and haptic offset"><span class="inline" id="offsetLabel">0 ms</span></div></div>
+      <div class="row" data-k="haptics vibrate vibration"><span class="k">Haptics</span><div class="v"><span class="pair"><input type="checkbox" class="toggle" id="hapticsToggle" aria-label="Enable haptic beat"><span class="inline">Android · guide only</span></span></div></div>
+      <div class="row" data-k="calibrate calibration offset estimate tap"><span class="k">Calibrate</span><div class="v"><button class="btn" id="calibBtn">Tap along to estimate offset</button></div></div>
       <div class="calib" id="calibBox"><p id="calibStatus">Tap along 8 times with the audible click.</p><button class="btn" id="calibTapBtn">Tap beat</button> <button class="btn" id="calibCloseBtn" style="float:right">Close</button></div>
+      <div class="row" data-k="shortcuts keyboard keys hotkeys accessibility single-key"><span class="k">Shortcuts</span><div class="v"><span class="pair"><input type="checkbox" class="toggle" id="shortcutsToggle" aria-label="Enable single-key shortcuts"><span class="inline">Single keys</span></span><button class="btn" id="keyTapBtn" title="Change tap tempo key">Tap: T</button><button class="btn" id="keyMuteBtn" title="Change mute key">Mute: M</button></div></div>
+      <div class="row" data-k="export import share backup reset defaults data file"><span class="k">Data</span><div class="v"><button class="btn" id="exportBtn">Export</button><button class="btn" id="importBtn">Import</button><button class="btn" id="shareBtn">Share link</button><button class="btn" id="resetBtn">Reset</button><input type="file" id="importFile" accept="application/json,.json" hidden></div></div>
       <div class="diag" id="diag">Audio clock idle</div>
     </div>
   </main>
 
-  <footer><kbd>Space</kbd> start/stop · <kbd>↑</kbd><kbd>↓</kbd> tempo · <kbd>T</kbd> tap · <kbd>M</kbd> mute</footer>
+  <footer id="footer"><kbd>Space</kbd> start/stop · <kbd>↑</kbd><kbd>↓</kbd> tempo · <kbd>T</kbd> tap · <kbd>M</kbd> mute · <kbd>/</kbd> search</footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -450,21 +507,57 @@ const THEMES = [
   {id:"slate", name:"Slate", bg:"#F4F6F8", accent:"#4C5057", icon:"%234C5057"},
   {id:"night", name:"Night", bg:"#221A17", accent:"#FA7A48", icon:"%23FA7A48"}
 ];
-const STORE_KEY = "pulse-metronome-minimal-v1";
-
-const state = {
+const VOICES=["beep","wood","rim","mechanical","claves","digital","cowbell","hihat","shaker","clap","kick","marimba","bell","count","malecount","heartbeat"];
+const VISUALS=["dots","pendulum","classic","ball","counter","led","edge","flash"];
+const POLYS=["off","3:2","3:4","4:5","5:4"];
+const STORE_KEY = "pulse-metronome-minimal-v1", LOG_KEY = "pulse-log-v1";
+const DEFAULTS = {
   bpm:120, beatsPerBar:4, beatUnit:1, subdiv:2, voice:"beep", swing:0, volume:0.8,
   accents:["f","mf","mf","mf"], poly:"off", audibleBars:1, mutedBars:1,
   rampEnabled:false, rampStart:60, rampTarget:180, rampStep:5, rampEvery:4,
-  timerMin:0, visualMode:"dots", visualOffsetMs:0, haptics:false, muted:false, running:false, theme:"warm"
+  timerMin:0, visualMode:"dots", visualOffsetMs:0, haptics:false, muted:false, theme:"warm",
+  shortcuts:true, countIn:0, tapKey:"t", muteKey:"m"
 };
-try { const saved=JSON.parse(localStorage.getItem(STORE_KEY)||"null"); if(saved) Object.assign(state,saved); } catch(e){}
+const SETTING_KEYS = Object.keys(DEFAULTS);
+const PRESET_KEYS = SETTING_KEYS.filter(k=>!["muted","shortcuts","tapKey","muteKey","theme"].includes(k));
+const BUILTIN_PRESETS = [
+  {name:"6/8 Ballad", settings:{bpm:96, beatsPerBar:6, beatUnit:0.5, subdiv:2, voice:"heartbeat"}},
+  {name:"16ths Groove", settings:{bpm:140, subdiv:4, poly:"3:2", voice:"wood"}},
+  {name:"Ramp 60→120", settings:{bpm:60, rampEnabled:true, rampStart:60, rampTarget:120, rampStep:5, rampEvery:4}}
+];
+const SPEC = {bpm:[20,400,1], beatsPerBar:[1,16,1], subdiv:[1,4,1], swing:[0,70,1], volume:[0,1,0], audibleBars:[1,16,1],
+  mutedBars:[0,16,1], rampStart:[20,400,1], rampTarget:[20,400,1], rampStep:[1,40,1], rampEvery:[1,32,1],
+  timerMin:[0,180,1], visualOffsetMs:[-300,300,1], countIn:[0,2,1]};
+// Accept only known keys with valid types/ranges: protects storage load, preset load, import and share links.
+function sanitizeSettings(raw){
+  const o={};
+  if(!raw||typeof raw!=="object"||Array.isArray(raw)) return o;
+  for(const k in SPEC){ if(k in raw){ const v=Number(raw[k]); if(Number.isFinite(v)){ const [lo,hi,r]=SPEC[k]; o[k]=clamp(r?Math.round(v):v,lo,hi); } } }
+  if("beatUnit" in raw) o.beatUnit=Number(raw.beatUnit)===0.5?0.5:1;
+  if("voice" in raw) o.voice=VOICES.includes(raw.voice)?raw.voice:"beep";
+  if("visualMode" in raw) o.visualMode=VISUALS.includes(raw.visualMode)?raw.visualMode:"dots";
+  if("poly" in raw) o.poly=POLYS.includes(raw.poly)?raw.poly:"off";
+  if("theme" in raw) o.theme=THEMES.some(t=>t.id===raw.theme)?raw.theme:"warm";
+  for(const k of ["rampEnabled","haptics","muted","shortcuts"]) if(k in raw) o[k]=!!raw[k];
+  for(const k of ["tapKey","muteKey"]) if(typeof raw[k]==="string"&&/^[a-z0-9]$/i.test(raw[k])) o[k]=raw[k].toLowerCase();
+  if(Array.isArray(raw.accents)) o.accents=raw.accents.slice(0,16).map(a=>ACCENTS.includes(a)?a:"mf");
+  return o;
+}
+const sanitizePresets = arr => Array.isArray(arr) ? arr.slice(0,30).filter(p=>p&&typeof p.name==="string").map(p=>({name:p.name.slice(0,40)||"Preset",settings:sanitizeSettings(p.settings)})) : [];
+const builtins = () => BUILTIN_PRESETS.map(p=>({name:p.name,settings:{...p.settings}}));
+const state = {...DEFAULTS, accents:[...DEFAULTS.accents], presets:builtins(), running:false};
+try {
+  const saved=JSON.parse(localStorage.getItem(STORE_KEY)||"null");
+  if(saved&&typeof saved==="object"){ Object.assign(state,sanitizeSettings(saved)); if(Array.isArray(saved.presets)) state.presets=sanitizePresets(saved.presets); }
+} catch(e){}
 state.running=false; // transient runtime state must never be restored from storage
-if(!THEMES.some(t=>t.id===state.theme)) state.theme="warm";
-const save=()=>{ try{ const {running, ...persisted}=state; localStorage.setItem(STORE_KEY,JSON.stringify(persisted)); }catch(e){} };
+const snapshot=()=>{ const o={}; for(const k of SETTING_KEYS) o[k]=k==="accents"?[...state.accents]:state[k]; return o; };
+const save=()=>{ try{ localStorage.setItem(STORE_KEY,JSON.stringify({...snapshot(),presets:state.presets})); }catch(e){} };
+let practiceLog={};
+try{ const l=JSON.parse(localStorage.getItem(LOG_KEY)||"{}"); if(l&&typeof l==="object"&&!Array.isArray(l)) practiceLog=l; }catch(e){}
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),2400); }
 
-let ctx=null, master=null, timerId=null, noiseBuf=null;
+let ctx=null, master=null, timerId=null, noiseBuf=null, audioErr=false, wakeLock=null, keyCapture=null, resetArmed=0;
 const PUMP_MS=25, LOOK_VISIBLE=0.120, LOOK_HIDDEN=1.5;
 let nextStepTime=0, stepIndex=0, nextPolyTime=0;
 let eventQueue=[], beatHistory=[], activeNodes=new Set(), hapticTimers=new Set();
@@ -487,8 +580,8 @@ const audibleAudioTime=()=>{
 function ensureAudio(){
   if(!ctx){
     const AC=window.AudioContext||window.webkitAudioContext;
-    if(!AC){ toast("Web Audio is not supported here."); return false; }
-    ctx=new AC({latencyHint:"interactive"});
+    if(!AC){ showAudioError("Web Audio is not supported in this browser."); return false; }
+    try{ ctx=new AC({latencyHint:"interactive"}); }catch(e){ ctx=null; showAudioError("Audio could not start. Close other audio apps, then tap Retry."); return false; }
     master=ctx.createGain(); master.gain.value=state.muted?0:state.volume; master.connect(ctx.destination);
     if(typeof ctx.createBuffer==="function"){
       noiseBuf=ctx.createBuffer(1,Math.round(ctx.sampleRate*0.5),ctx.sampleRate);
@@ -496,7 +589,7 @@ function ensureAudio(){
       for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
     }
   }
-  if(ctx.state==="suspended") ctx.resume();
+  if(ctx.state==="suspended") ctx.resume().catch(()=>{});
   return true;
 }
 // Sample-accurate Web Audio click voices. Classic 5 + 8 popular voices from DAWs/apps/hardware,
@@ -628,7 +721,7 @@ function reanchorMetricGrid(change){
   stepIndex=nextAbsBeat*Math.max(1,state.subdiv);
   nextStepTime=nextBeatTime;
   nextPolyTime=nextBeatTime;
-  lastBarSeen=Math.floor((nextAbsBeat-1)/state.beatsPerBar);
+  lastBarSeen=Math.max(-1,Math.floor((nextAbsBeat-1)/state.beatsPerBar));
 }
 function scheduleHaptic(onTime,accent){
   if(!state.haptics||!navigator.vibrate) return;
@@ -637,8 +730,14 @@ function scheduleHaptic(onTime,accent){
   hapticTimers.add(id);
 }
 function processStep(t,idx){
-  const subCount=Math.max(1,state.subdiv), absBeat=Math.floor(idx/subCount);
-  const barIndex=Math.floor(absBeat/state.beatsPerBar), beatInBar=absBeat%state.beatsPerBar, sub=idx%subCount;
+  const subCount=Math.max(1,state.subdiv), absBeat=Math.floor(idx/subCount), sub=idx%subCount;
+  if(absBeat<0){ // count-in bars ride the same step grid, so beat spacing stays exact
+    const cb=((absBeat+state.countIn*state.beatsPerBar)%state.beatsPerBar+state.beatsPerBar)%state.beatsPerBar, isBeat=sub===0;
+    eventQueue.push({time:t,isBeat,beatInBar:cb,barIndex:-1,accent:"mf",muted:false,countIn:true,idx});
+    if(isBeat) playClick(t,"claves",0.55,cb===0?1.15:1.0,cb);
+    return;
+  }
+  const barIndex=Math.floor(absBeat/state.beatsPerBar), beatInBar=absBeat%state.beatsPerBar;
   const isBeat=sub===0, muted=isMutedBar(barIndex), accent=state.accents[beatInBar]||"mf";
   let clickTime=t;
   if(state.swing>0&&subCount>=2&&sub%2===1) clickTime+=(state.swing/100)*stepDur()*0.5;
@@ -671,8 +770,8 @@ function scheduler(){
     const barSteps=Math.max(1,Math.max(1,state.subdiv)*state.beatsPerBar);
     const firstBoundary=Math.ceil(stepIndex/barSteps)*barSteps;
     const skipEnd=stepIndex+skipped;
-    if(firstBoundary<skipEnd) barsElapsed+=Math.floor((skipEnd-1-firstBoundary)/barSteps)+1;
-    lastBarSeen=Math.floor(Math.floor((skipEnd-1)/Math.max(1,state.subdiv))/state.beatsPerBar);
+    if(firstBoundary>=0&&firstBoundary<skipEnd) barsElapsed+=Math.floor((skipEnd-1-firstBoundary)/barSteps)+1;
+    lastBarSeen=Math.max(-1,Math.floor(Math.floor((skipEnd-1)/Math.max(1,state.subdiv))/state.beatsPerBar));
     nextStepTime+=skipped*sd; stepIndex=skipEnd; stallCount++;
   }
   while(nextStepTime<ctx.currentTime+lookAhead){
@@ -694,26 +793,32 @@ async function start(){
   if(starting||state.running||!ensureAudio()) return;
   starting=true;
   try {
-    await ctx.resume();
+    try{ await ctx.resume(); }catch(e){}
+    if(ctx.state!=="running"){
+      const dead=ctx; ctx=null; master=null; noiseBuf=null; try{ dead.close&&dead.close(); }catch(e){}
+      showAudioError("Audio is blocked. Tap Retry, or allow sound for this site in your browser."); return;
+    }
+    clearAudioError();
     state.running=true; lastPumpPerf=performance.now(); maxPumpLag=0; stallCount=0;
     eventQueue=[]; beatHistory=[]; lastVisualEvent=null; lastBeatVisual=null; lastFlashAudio=-1; barsElapsed=0; lastBarSeen=-1;
     if(state.rampEnabled){ state.bpm=clamp(state.rampStart,20,400); syncTempoUI(); save(); }
     sessionStartPerf=performance.now();
     timerEndPerf=state.timerMin>0?sessionStartPerf+state.timerMin*60000:0;
-    const t0=ctx.currentTime+0.06;
-    nextStepTime=t0; stepIndex=0; nextPolyTime=t0;
+    const t0=ctx.currentTime+0.06, pre=state.countIn*state.beatsPerBar;
+    nextStepTime=t0; stepIndex=-pre*Math.max(1,state.subdiv); nextPolyTime=t0+pre*beatDur();
     scheduler(); timerId=setInterval(scheduler,PUMP_MS);
-    updateTransportUI();
+    updateTransportUI(); acquireWake(); mediaSessionState();
   } finally { starting=false; }
 }
 function stop(){
+  if(state.running) commitSession();
   state.running=false;
   if(timerId){ clearInterval(timerId); timerId=null; }
   for(const id of hapticTimers) clearTimeout(id); hapticTimers.clear();
   for(const rec of activeNodes){ try{rec.nodes.forEach(o=>o.stop()); rec.g.disconnect();}catch(e){} }
   activeNodes.clear(); eventQueue=[]; beatHistory=[]; lastVisualEvent=null; lastBeatVisual=null; lastFlashAudio=-1;
   $("edgeFlash").className="edge-flash";
-  updateTransportUI();
+  releaseWake(); updateTransportUI(); mediaSessionState();
 }
 const toggleRun=()=>{ if(starting) return; state.running?stop():start(); };
 
@@ -759,6 +864,12 @@ function draw(){
   });
   $("pendulumWrap").classList.toggle("show",state.visualMode==="pendulum");
   if(state.visualMode==="pendulum") $("pendulumArm").setAttribute("transform","rotate("+(phaseBeat*28).toFixed(2)+" 105 10)");
+  $("classicWrap").classList.toggle("show",state.visualMode==="classic");
+  if(state.visualMode==="classic"){
+    $("classicArm").setAttribute("transform","rotate("+(phaseBeat*17).toFixed(2)+" 90 144)");
+    const d=86-44*Math.pow(clamp((state.bpm-20)/380,0,1),0.55); // weight rides the rod: higher = slower
+    $("classicWeight").setAttribute("transform","translate(0,"+(144-d).toFixed(1)+")");
+  }
   $("ballWrap").classList.toggle("show",state.visualMode==="ball");
   if(state.visualMode==="ball"){
     $("beatBall").setAttribute("cy",(47-36*4*ballPhase*(1-ballPhase)).toFixed(2));
@@ -788,13 +899,13 @@ function draw(){
   }
   requestAnimationFrame(draw);
 }
-function syncTempoUI(){ $("bpmInput").value=state.bpm; }
+function syncTempoUI(){ $("bpmInput").value=state.bpm; mediaSessionState(); }
 function updateTransportUI(){
   $("playBtn").textContent=state.running?"■":"▶";
   $("playBtn").classList.toggle("playing",state.running);
   $("playBtn").setAttribute("aria-label",state.running?"Stop metronome":"Start metronome");
   $("led").classList.toggle("on",state.running);
-  $("statusText").textContent=state.running?"RUNNING":"READY";
+  $("statusText").textContent=audioErr?"AUDIO BLOCKED":state.running?"RUNNING":"READY";
   $("muteBtn").textContent=state.muted?"UNMUTE":"MUTE";
 }
 function renderControls(){
@@ -841,6 +952,7 @@ function applyTheme(id,announce){
   document.documentElement.dataset.theme=t.id;
   const icon=$("favicon");
   if(icon) icon.href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='"+t.bg+"'/%3E%3Ccircle cx='16' cy='16' r='7' fill='"+t.icon+"'/%3E%3C/svg%3E";
+  const mc=document.querySelector('meta[name="theme-color"]'); if(mc) mc.content=t.bg;
   $("themeBtn").setAttribute("aria-label","Color theme: "+t.name+". Click for next theme");
   $("themeBtn").title="Theme: "+t.name+" (click to cycle)";
   document.querySelectorAll("#themeSwatches .swatch").forEach(b=>{
@@ -863,6 +975,153 @@ function renderThemeSwatches(){
   });
 }
 
+function syncAllUI(){
+  applyTheme(state.theme,false);
+  renderControls(); syncTempoUI(); updateTransportUI();
+  $("beatsInput").value=state.beatsPerBar; $("unitSelect").value=String(state.beatUnit);
+  $("subdivSelect").value=String(state.subdiv); $("voiceSelect").value=state.voice;
+  $("volSlider").value=Math.round(state.volume*100);
+  $("swingSlider").value=state.swing; $("swingLabel").textContent=state.swing+"%";
+  $("polySelect").value=state.poly;
+  $("audibleBars").value=state.audibleBars; $("mutedBars").value=state.mutedBars;
+  $("rampEnabled").checked=state.rampEnabled; $("rampFields").style.display=state.rampEnabled?"grid":"none";
+  $("rampStart").value=state.rampStart; $("rampTarget").value=state.rampTarget;
+  $("rampStep").value=state.rampStep; $("rampEvery").value=state.rampEvery; $("timerMin").value=state.timerMin;
+  $("offsetSlider").value=state.visualOffsetMs; $("offsetLabel").textContent=state.visualOffsetMs+" ms";
+  $("hapticsToggle").checked=state.haptics; $("countInSelect").value=String(state.countIn);
+  $("rampInfo").textContent=state.rampEnabled?(state.rampStart+" → "+state.rampTarget+" BPM"):"—";
+  document.querySelectorAll("#visualSeg button").forEach(b=>b.classList.toggle("active",b.dataset.visual===state.visualMode));
+  if(master) master.gain.value=state.muted?0:state.volume;
+  renderKeys(); renderPresetOptions(); updateFooter(); renderLog();
+}
+
+// Audio error state, screen wake lock, media session (progressive enhancement)
+function showAudioError(msg){ audioErr=true; $("audioErrorText").textContent=msg; $("audioError").classList.add("show"); updateTransportUI(); toast(msg); }
+function clearAudioError(){ if(!audioErr) return; audioErr=false; $("audioError").classList.remove("show"); updateTransportUI(); }
+async function acquireWake(){
+  try{
+    if(!state.running||wakeLock||!("wakeLock" in navigator)||document.visibilityState!=="visible") return;
+    wakeLock=await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release",()=>{ wakeLock=null; });
+  }catch(e){}
+}
+function releaseWake(){ try{ if(wakeLock){ wakeLock.release(); wakeLock=null; } }catch(e){} }
+document.addEventListener("visibilitychange",()=>{ if(state.running) acquireWake(); });
+function mediaSessionState(){
+  if(!("mediaSession" in navigator)) return;
+  try{
+    navigator.mediaSession.metadata=new MediaMetadata({title:"PULSE Metronome",artist:state.bpm+" BPM · "+state.beatsPerBar+"/"+(state.beatUnit===0.5?"8":"4"),album:"PULSE"});
+    navigator.mediaSession.playbackState=state.running?"playing":"paused";
+  }catch(e){}
+}
+
+// Local-only practice log (never leaves this browser)
+const dayKey=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function commitSession(){
+  const sec=Math.round((performance.now()-sessionStartPerf)/1000);
+  if(sec<1) return;
+  const k=dayKey(); practiceLog[k]=(Number(practiceLog[k])||0)+sec;
+  try{ localStorage.setItem(LOG_KEY,JSON.stringify(practiceLog)); }catch(e){}
+  renderLog();
+}
+function logStats(){
+  const now=new Date(); let week=0, streak=0;
+  for(let i=0;i<7;i++){ const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i); week+=Number(practiceLog[dayKey(d)])||0; }
+  for(let i=0;i<400;i++){ const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i); if((Number(practiceLog[dayKey(d)])||0)>=60) streak++; else if(i>0) break; }
+  return {today:Number(practiceLog[dayKey(now)])||0, week, streak};
+}
+function renderLog(){
+  const s=logStats();
+  $("logText").textContent=(s.week||s.today)?"Today "+Math.round(s.today/60)+" min · 7 days "+Math.round(s.week/60)+" min · Streak "+s.streak+(s.streak===1?" day":" days"):"No sessions yet — press ▶ to start";
+  const bars=$("logBars"); bars.innerHTML="";
+  for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); const sec=Number(practiceLog[dayKey(d)])||0;
+    const b=document.createElement("span"); b.className=sec>=60?"has":"";
+    b.style.height=Math.round(3+Math.min(13,sec/3600*13))+"px"; b.title=dayKey(d)+": "+Math.round(sec/60)+" min"; bars.appendChild(b); }
+}
+
+// Named presets, JSON export/import, share link
+function renderPresetOptions(){
+  const sel=$("presetSelect"), cur=sel.value; sel.innerHTML='<option value="">Choose…</option>';
+  state.presets.forEach((p,i)=>{ const o=document.createElement("option"); o.value=String(i); o.textContent=p.name; sel.appendChild(o); });
+  sel.value=state.presets.some((p,i)=>String(i)===cur)?cur:"";
+}
+function applyPreset(p){
+  if(state.running) stop();
+  const base={}; PRESET_KEYS.forEach(k=>base[k]=k==="accents"?[...DEFAULTS.accents]:DEFAULTS[k]);
+  const clean=sanitizeSettings(p.settings), picked={}; PRESET_KEYS.forEach(k=>{ if(k in clean) picked[k]=clean[k]; });
+  Object.assign(state,base,picked); syncAllUI(); save();
+}
+function suggestName(){ const v=$("voiceSelect").selectedOptions[0]; return state.bpm+" BPM · "+state.beatsPerBar+"/"+(state.beatUnit===0.5?"8":"4")+" · "+(v?v.textContent:"Beep"); }
+function savePreset(){
+  const name=($("presetName").value.trim()||suggestName()).slice(0,40), snap=snapshot(), settings={};
+  PRESET_KEYS.forEach(k=>settings[k]=snap[k]);
+  const i=state.presets.findIndex(p=>p.name===name);
+  if(i>=0) state.presets[i]={name,settings}; else { state.presets.push({name,settings}); if(state.presets.length>30) state.presets.shift(); }
+  $("presetNameRow").style.display="none"; $("presetName").value="";
+  save(); renderPresetOptions();
+  $("presetSelect").value=String(state.presets.findIndex(p=>p.name===name));
+  toast("Preset saved: "+name);
+}
+function exportData(){
+  const data={app:"pulse",version:1,exported:new Date().toISOString(),settings:snapshot(),presets:state.presets};
+  const a=document.createElement("a"), url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  a.href=url; a.download="pulse-settings-"+dayKey()+".json"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000); toast("Settings exported");
+}
+function importData(obj){
+  if(!obj||typeof obj!=="object"||Array.isArray(obj)) throw new Error("bad");
+  const src=obj.settings&&typeof obj.settings==="object"?obj.settings:obj, clean=sanitizeSettings(src);
+  if(!Object.keys(clean).length) throw new Error("empty");
+  if(state.running) stop();
+  Object.assign(state,clean);
+  if(Array.isArray(obj.presets)) sanitizePresets(obj.presets).forEach(p=>{ const i=state.presets.findIndex(x=>x.name===p.name); if(i>=0) state.presets[i]=p; else state.presets.push(p); });
+  if(state.presets.length>30) state.presets.length=30;
+  syncAllUI(); save();
+}
+function shareUrl(){
+  const b64=btoa(unescape(encodeURIComponent(JSON.stringify(snapshot())))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  return location.href.split("#")[0]+"#p="+b64;
+}
+function loadShared(){
+  const m=location.hash.match(/^#p=(.+)$/); if(!m) return false;
+  try{
+    const s=m[1].replace(/-/g,"+").replace(/_/g,"/");
+    const clean=sanitizeSettings(JSON.parse(decodeURIComponent(escape(atob(s+"=".repeat((4-s.length%4)%4))))));
+    if(!Object.keys(clean).length) return false;
+    Object.assign(state,clean); history.replaceState(null,"",location.pathname+location.search); return true;
+  }catch(e){ return false; }
+}
+
+// Shortcuts, settings search, reset
+function renderKeys(){
+  $("keyTapBtn").textContent="Tap: "+(keyCapture==="tap"?"…":state.tapKey.toUpperCase());
+  $("keyMuteBtn").textContent="Mute: "+(keyCapture==="mute"?"…":state.muteKey.toUpperCase());
+  $("shortcutsToggle").checked=state.shortcuts;
+}
+function updateFooter(){
+  $("footer").innerHTML=state.shortcuts
+    ? "<kbd>Space</kbd> start/stop · <kbd>↑</kbd><kbd>↓</kbd> tempo · <kbd>"+state.tapKey.toUpperCase()+"</kbd> tap · <kbd>"+state.muteKey.toUpperCase()+"</kbd> mute · <kbd>/</kbd> search"
+    : "<kbd>Space</kbd> start/stop · <kbd>↑</kbd><kbd>↓</kbd> tempo · single-key shortcuts off (More → Shortcuts)";
+}
+function openSearch(){
+  if(!$("morePanel").classList.contains("show")) $("moreBtn").click();
+  $("setSearch").focus(); $("setSearch").select();
+}
+function filterSettings(q){
+  q=q.trim().toLowerCase();
+  document.querySelectorAll("#morePanel .row, #morePanel .calib").forEach(r=>{
+    const t=((r.querySelector(".k")?.textContent||"")+" "+(r.dataset.k||"")).toLowerCase();
+    r.classList.toggle("hide",!!q&&!t.includes(q));
+  });
+}
+function resetAll(){
+  if(state.running) stop();
+  try{ localStorage.removeItem(STORE_KEY); localStorage.removeItem(LOG_KEY); }catch(e){}
+  practiceLog={};
+  const d={}; SETTING_KEYS.forEach(k=>d[k]=k==="accents"?[...DEFAULTS.accents]:DEFAULTS[k]);
+  Object.assign(state,d,{presets:builtins(),running:false});
+  syncAllUI(); save(); toast("Settings reset to defaults");
+}
+
 // Wiring
 $("themeBtn").onclick=()=>applyTheme(THEMES[(THEMES.findIndex(t=>t.id===state.theme)+1)%THEMES.length].id,true);
 $("playBtn").onclick=toggleRun;
@@ -870,7 +1129,7 @@ $("tapBtn").onclick=tapTempo;
 $("bpmDown").onclick=()=>setBpm(state.bpm-1);
 $("bpmUp").onclick=()=>setBpm(state.bpm+1);
 $("bpmInput").onchange=e=>setBpm(e.target.value);
-$("muteBtn").onclick=()=>{ state.muted=!state.muted; if(master) master.gain.value=state.muted?0:state.volume; updateTransportUI(); };
+$("muteBtn").onclick=()=>{ state.muted=!state.muted; if(master) master.gain.value=state.muted?0:state.volume; updateTransportUI(); save(); };
 $("beatsInput").onchange=e=>{
   reanchorMetricGrid(()=>{ state.beatsPerBar=clamp(Math.round(Number(e.target.value)||4),1,16); e.target.value=state.beatsPerBar; renderControls(); });
   save();
@@ -911,6 +1170,43 @@ $("moreBtn").onclick=()=>{
   $("moreBtn").textContent=open?"Less ▴":"More ▾";
   $("moreBtn").setAttribute("aria-expanded",String(open));
 };
+$("setSearch").oninput=e=>filterSettings(e.target.value);
+$("setSearch").onkeydown=e=>{ if(e.key==="Escape"){ e.target.value=""; filterSettings(""); } };
+$("presetSelect").onchange=e=>{ const i=Number(e.target.value); if(e.target.value!==""&&state.presets[i]){ applyPreset(state.presets[i]); toast("Loaded preset: "+state.presets[i].name); } };
+$("presetSaveBtn").onclick=()=>{
+  const row=$("presetNameRow"), show=row.style.display==="none";
+  row.style.display=show?"grid":"none";
+  if(show){ $("presetName").value=suggestName(); $("presetName").focus(); $("presetName").select(); }
+};
+$("presetConfirmBtn").onclick=savePreset;
+$("presetName").onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); savePreset(); } };
+$("presetDelBtn").onclick=()=>{
+  const sel=$("presetSelect"); if(sel.value===""){ toast("Choose a preset to delete"); return; }
+  const i=Number(sel.value), name=state.presets[i].name;
+  state.presets.splice(i,1); save(); renderPresetOptions(); toast("Deleted preset: "+name);
+};
+$("exportBtn").onclick=exportData;
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  try{ importData(JSON.parse(await f.text())); toast("Settings imported"); }catch(err){ toast("Import failed — not a PULSE settings file"); }
+};
+$("shareBtn").onclick=async()=>{
+  const url=shareUrl();
+  try{ await navigator.clipboard.writeText(url); toast("Share link copied"); }
+  catch(e){ history.replaceState(null,"",url); toast("Share link is in the address bar — copy it"); }
+};
+$("resetBtn").onclick=()=>{
+  const b=$("resetBtn");
+  if(resetArmed){ clearTimeout(resetArmed); resetArmed=0; b.textContent="Reset"; resetAll(); }
+  else { b.textContent="Confirm reset"; resetArmed=setTimeout(()=>{ resetArmed=0; b.textContent="Reset"; },3000); }
+};
+$("countInSelect").onchange=e=>{ state.countIn=Number(e.target.value)||0; save(); };
+$("shortcutsToggle").onchange=e=>{ state.shortcuts=e.target.checked; updateFooter(); save(); };
+$("keyTapBtn").onclick=()=>{ keyCapture="tap"; renderKeys(); };
+$("keyMuteBtn").onclick=()=>{ keyCapture="mute"; renderKeys(); };
+$("audioRetryBtn").onclick=()=>{ clearAudioError(); start(); };
+if("mediaSession" in navigator){ try{ navigator.mediaSession.setActionHandler("play",()=>start()); navigator.mediaSession.setActionHandler("pause",()=>stop()); navigator.mediaSession.setActionHandler("stop",()=>stop()); }catch(e){} }
 function calibTap(){
   if(!state.running) start();
   const now=performance.now();
@@ -935,37 +1231,49 @@ $("calibTapBtn").onclick=calibTap;
 $("calibCloseBtn").onclick=()=>{ calibActive=false; $("calibBox").classList.remove("show"); calibTaps=[]; };
 
 document.addEventListener("keydown",e=>{
+  if(keyCapture){ // shortcut remap: next letter/digit wins, Escape cancels
+    e.preventDefault();
+    if(e.key==="Escape"){ keyCapture=null; renderKeys(); return; }
+    const k=e.key.toLowerCase();
+    if(/^[a-z0-9]$/.test(k)){
+      if(keyCapture==="tap"){ if(state.muteKey===k) state.muteKey=state.tapKey; state.tapKey=k; }
+      else { if(state.tapKey===k) state.tapKey=state.muteKey; state.muteKey=k; }
+      keyCapture=null; renderKeys(); updateFooter(); save(); toast("Shortcut updated");
+    }
+    return;
+  }
   const tag=(e.target.tagName||"").toLowerCase();
   if(tag==="input"||tag==="select"||tag==="textarea") return;
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
   if(e.code==="Space"){ e.preventDefault(); if(calibActive) calibTap(); else toggleRun(); }
   else if(e.code==="ArrowUp"||e.code==="ArrowDown"){
     e.preventDefault(); setBpm(state.bpm+(e.code==="ArrowUp"?1:-1)*(e.shiftKey?5:1));
-  } else if(e.key.toLowerCase()==="t"){ e.preventDefault(); tapTempo(); }
-  else if(e.key.toLowerCase()==="m"){ $("muteBtn").click(); }
+  } else if(state.shortcuts){
+    // WCAG 2.1.4: single-character shortcuts are inert unless the user turns them on
+    const k=e.key.toLowerCase();
+    if(k===state.tapKey){ e.preventDefault(); tapTempo(); }
+    else if(k===state.muteKey){ e.preventDefault(); $("muteBtn").click(); }
+    else if(e.key==="/"){ e.preventDefault(); openSearch(); }
+  }
 });
 
 // Initialise
-renderThemeSwatches(); applyTheme(state.theme,false);
-syncTempoUI(); renderControls(); updateTransportUI();
-$("beatsInput").value=state.beatsPerBar; $("unitSelect").value=String(state.beatUnit);
-$("subdivSelect").value=String(state.subdiv); $("voiceSelect").value=state.voice;
-$("volSlider").value=Math.round(state.volume*100);
-$("swingSlider").value=state.swing; $("swingLabel").textContent=state.swing+"%";
-$("polySelect").value=state.poly;
-$("audibleBars").value=state.audibleBars; $("mutedBars").value=state.mutedBars;
-$("rampEnabled").checked=state.rampEnabled; $("rampFields").style.display=state.rampEnabled?"grid":"none";
-$("rampStart").value=state.rampStart; $("rampTarget").value=state.rampTarget;
-$("rampStep").value=state.rampStep; $("rampEvery").value=state.rampEvery; $("timerMin").value=state.timerMin;
-$("offsetSlider").value=state.visualOffsetMs; $("offsetLabel").textContent=state.visualOffsetMs+" ms";
-$("hapticsToggle").checked=state.haptics;
-document.querySelectorAll("#visualSeg button").forEach(b=>b.classList.toggle("active",b.dataset.visual===state.visualMode));
+renderThemeSwatches();
+const shared=loadShared();
+syncAllUI();
+if(shared) toast("Shared settings loaded");
 requestAnimationFrame(draw);
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
 
 window.PULSE_DEBUG=()=>({state:{running:state.running,bpm:state.bpm,subdiv:state.subdiv,beatsPerBar:state.beatsPerBar,
-  audibleBars:state.audibleBars,mutedBars:state.mutedBars,visualMode:state.visualMode,visualOffsetMs:state.visualOffsetMs,theme:state.theme},
+  beatUnit:state.beatUnit,voice:state.voice,poly:state.poly,accents:[...state.accents],swing:state.swing,volume:state.volume,
+  rampEnabled:state.rampEnabled,audibleBars:state.audibleBars,mutedBars:state.mutedBars,visualMode:state.visualMode,visualOffsetMs:state.visualOffsetMs,theme:state.theme,
+  muted:state.muted,shortcuts:state.shortcuts,countIn:state.countIn,tapKey:state.tapKey,muteKey:state.muteKey,
+  presets:state.presets.map(p=>p.name),log:{...practiceLog}},
   ctx:ctx?{state:ctx.state,currentTime:ctx.currentTime,sampleRate:ctx.sampleRate,baseLatency:ctx.baseLatency,
     outputLatency:ctx.outputLatency,timestamp:typeof ctx.getOutputTimestamp==="function"?ctx.getOutputTimestamp():null}:null,
-  audibleAudioTime:audibleAudioTime(),queue:eventQueue.length,lastEvent:lastVisualEvent,lastFlashAudio:lastFlashAudio});
+  audibleAudioTime:audibleAudioTime(),queue:eventQueue.length,lastEvent:lastVisualEvent,lastFlashAudio:lastFlashAudio,
+  sw:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),wake:!!wakeLock,audioErr});
 })();
 </script>
 </body>
