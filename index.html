@@ -239,7 +239,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:var(--s
 .edge-flash{position:fixed;inset:0;pointer-events:none;z-index:10;border:0 solid var(--accent-spark)}
 .edge-flash.flash-normal{border-width:20px}
 .edge-flash.flash-accent{border-width:44px}
-.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-2);
+.quick{display:grid;grid-template-columns:minmax(5.25rem,1fr) minmax(5.25rem,1fr) minmax(7.25rem,1.4fr) minmax(5.25rem,1fr);gap:var(--space-3);
   border-top:1px solid var(--border-subtle);padding-top:var(--space-5)}
 .quick>div{min-inline-size:0}
 .qlabel{display:block;font-size:var(--type-micro);letter-spacing:var(--track-caps);text-transform:uppercase;
@@ -399,10 +399,11 @@ kbd{font-family:var(--font-mono);background:var(--surface-raised);border:1px sol
       </div>
       <div>
         <label class="qlabel" for="voiceSelect">Voice</label>
-        <select id="voiceSelect" aria-label="Click voice">
+        <select id="voiceSelect" aria-label="Click voice" title="Click voice (Male Voice counts one to four)">
           <optgroup label="Classic"><option value="beep">Beep</option><option value="wood">Wood</option><option value="rim">Rimshot</option><option value="mechanical">Mechanical</option><option value="claves">Claves</option><option value="digital">Digital</option><option value="cowbell">Cowbell</option></optgroup>
           <optgroup label="Percussion"><option value="hihat">Hi-hat</option><option value="shaker">Shaker</option><option value="clap">Clap</option><option value="kick">Kick</option><option value="marimba">Marimba</option><option value="bell">Bell</option></optgroup>
-          <optgroup label="Speech"><option value="count">Voice count</option></optgroup>
+          <optgroup label="Speech"><option value="count">Voice count</option><option value="malecount">Male Voice</option></optgroup>
+          <optgroup label="Body"><option value="heartbeat">Heart Beat</option></optgroup>
         </select>
       </div>
       <div>
@@ -499,50 +500,66 @@ function ensureAudio(){
   return true;
 }
 // Sample-accurate Web Audio click voices. Classic 5 + 8 popular voices from DAWs/apps/hardware,
-// plus formant-synthesized spoken beat counting (no samples, no speechSynthesis latency).
+// formant-synthesized spoken beat counting in neutral and male baritone (no samples, no speechSynthesis latency),
+// and a two-part cardiac lub-dub heartbeat.
 function playClick(time,voice,gainLevel,accentBoost=1,beatInBar=0){
   if(gainLevel<=0||!ctx||!master) return;
   const acc=accentBoost>0.85;
   const DUR={cowbell:0.11,digital:0.028,mechanical:0.055,claves:0.045,hihat:0.065,
-    shaker:0.085,clap:0.12,kick:0.17,marimba:0.14,bell:0.24,count:0.30}[voice]||0.065;
+    shaker:0.085,clap:0.12,kick:0.17,marimba:0.14,bell:0.24,count:0.30,malecount:0.30,
+    heartbeat:0.42,"heart-sub":0.075}[voice]||0.065;
   const g=ctx.createGain();
   const peak=clamp(gainLevel*accentBoost*0.72,0.0001,0.95);
   g.gain.setValueAtTime(0.0001,time);
   g.gain.exponentialRampToValueAtTime(peak,time+0.002);
+  if(voice==="heartbeat") g.gain.setValueAtTime(peak,time+DUR-0.02); // S2 arrives late; keep bus level flat
   g.gain.exponentialRampToValueAtTime(0.0001,time+DUR);
   g.connect(master);
   const nodes=[];
-  const osc=(type,f0,f1,level,start=time,len=DUR)=>{
+  const osc=(type,f0,f1,level,start=time,len=DUR,dest=g)=>{
     const o=ctx.createOscillator(), og=ctx.createGain();
     o.type=type; o.frequency.setValueAtTime(f0,start);
     if(f1&&f1!==f0) o.frequency.exponentialRampToValueAtTime(f1,start+Math.min(len,0.045));
-    og.gain.value=level; o.connect(og); og.connect(g); o.start(start); o.stop(start+len+0.01);
+    og.gain.value=level; o.connect(og); og.connect(dest); o.start(start); o.stop(start+len+0.01);
     nodes.push(o); return o;
   };
-  const noise=(start,len,type,freq,q,level)=>{
+  const noise=(start,len,type,freq,q,level,dest=g)=>{
     if(!noiseBuf) return;
     const s=ctx.createBufferSource(), f=ctx.createBiquadFilter(), ng=ctx.createGain();
     s.buffer=noiseBuf; f.type=type; f.frequency.setValueAtTime(freq,start); if(q) f.Q.value=q;
     ng.gain.setValueAtTime(0.0001,start);
     ng.gain.exponentialRampToValueAtTime(level,start+Math.min(0.006,len*0.3));
     ng.gain.exponentialRampToValueAtTime(0.0001,start+len);
-    s.connect(f); f.connect(ng); ng.connect(g); s.start(start); s.stop(start+len+0.005);
+    s.connect(f); f.connect(ng); ng.connect(dest); s.start(start); s.stop(start+len+0.005);
     nodes.push(s);
   };
-  const voiced=(start,len,f0,f1,f2,f3,amp)=>{
+  const voiced=(start,len,f0,f1,f2,f3,amp,chest=0)=>{
     const src=ctx.createOscillator(), env=ctx.createGain();
     src.type="sawtooth"; src.frequency.setValueAtTime(f0,start);
     src.frequency.linearRampToValueAtTime(f0*0.95,start+len);
     env.gain.setValueAtTime(0.0001,start);
-    env.gain.exponentialRampToValueAtTime(amp*45,start+Math.min(0.01,len*0.25));
+    env.gain.exponentialRampToValueAtTime(amp*(chest?25:45),start+Math.min(0.01,len*0.25));
     env.gain.exponentialRampToValueAtTime(0.0001,start+len);
     src.connect(env);
+    if(chest) osc("sine",f0,f0*0.96,amp*chest*2.2,start,len,env); // male chest fundamental
     [[f1,7,1.0],[f2,9,0.55],[f3,10,0.20]].forEach(([f,q,lv])=>{
       const bp=ctx.createBiquadFilter(), fg=ctx.createGain();
-      bp.type="bandpass"; bp.frequency.value=f; bp.Q.value=q; fg.gain.value=lv;
+      bp.type="bandpass"; bp.frequency.value=f*(chest?0.84:1); bp.Q.value=q; fg.gain.value=lv;
       env.connect(bp); bp.connect(fg); fg.connect(g);
     });
     src.start(start); src.stop(start+len+0.01); nodes.push(src);
+  };
+  // Low cardiac thump: falling membrane fundamental + audible mid harmonic + valvular flow noise,
+  // with its own decaying envelope so S1 and S2 do not overlap into a single drone.
+  const thump=(start,len,f0,f1,level,nz,nzFreq)=>{
+    const tg=ctx.createGain();
+    tg.gain.setValueAtTime(0.0001,start);
+    tg.gain.exponentialRampToValueAtTime(1,start+Math.min(0.006,len*0.1));
+    tg.gain.exponentialRampToValueAtTime(0.0001,start+len);
+    tg.connect(g);
+    osc("sine",f0,f1,level,start,len,tg);
+    osc("triangle",f0*2.1,f1*1.4,level*0.30,start,len*0.65,tg);
+    if(nz) noise(start,Math.min(0.045,len*0.55),"lowpass",nzFreq,0.8,nz,tg);
   };
   if(voice==="beep") osc("sine",acc?1200:880,null,1);
   else if(voice==="wood") osc("square",acc?1400:980,420,0.55);
@@ -570,17 +587,26 @@ function playClick(time,voice,gainLevel,accentBoost=1,beatInBar=0){
   else if(voice==="kick"){ osc("sine",acc?165:150,52,1,time,0.15); noise(time,0.008,"lowpass",1200,0.7,0.18); }
   else if(voice==="marimba"){ osc("sine",acc?784:660,null,0.85,time,0.13); osc("sine",acc?3136:2640,null,0.18,time,0.06); noise(time,0.01,"bandpass",1800,1.2,0.15); }
   else if(voice==="bell"){ osc("sine",acc?1318.5:1046.5,null,0.55); osc("sine",acc?2637:2093,null,0.3); osc("sine",acc?3960:3150,null,0.16,time,0.12); }
-  else if(voice==="count"){ // formant-synthesized "one / two / three / four"; scaled to fit fast tempos
-    const sc=Math.min(1,Math.max(0.45,beatDur()*0.82/0.30)), p=acc?158:138;
+  else if(voice==="count"||voice==="malecount"){ // formant-synthesized "one / two / three / four"; scaled to fit fast tempos
+    const male=voice==="malecount";
+    const sc=Math.min(1,Math.max(0.45,beatDur()*0.82/0.30)), p=male?(acc?112:96):(acc?158:138), chest=male?0.45:0;
     const n=beatInBar%4+1, T=s=>time+s*sc, L=s=>s*sc;
-    if(n===1){ voiced(T(0),L(0.045),p,300,650,2200,0.16); voiced(T(0.045),L(0.115),p,700,1200,2500,0.24); voiced(T(0.16),L(0.08),p*0.94,250,1100,2200,0.14); }
-    else if(n===2){ noise(T(0),L(0.014),"highpass",3500,1,0.9); voiced(T(0.014),L(0.206),p,320,820,2250,0.25); }
-    else if(n===3){ noise(T(0),L(0.06),"bandpass",3800,1.2,0.9); voiced(T(0.06),L(0.05),p,420,1250,1600,0.18); voiced(T(0.11),L(0.17),p,290,2250,3000,0.24); }
-    else { noise(T(0),L(0.06),"bandpass",4800,1.2,0.85); voiced(T(0.06),L(0.14),p,560,920,2500,0.24); voiced(T(0.20),L(0.08),p*0.94,420,1300,1600,0.17); }
+    const V=(s,l,f1,f2,f3,a,f0=p)=>voiced(T(s),L(l),f0,f1,f2,f3,a,chest);
+    if(n===1){ V(0,0.045,300,650,2200,0.16); V(0.045,0.115,700,1200,2500,0.24); V(0.16,0.08,250,1100,2200,0.14,p*0.94); }
+    else if(n===2){ noise(T(0),L(0.014),"highpass",3500,1,0.9); V(0.014,0.206,320,820,2250,0.25); }
+    else if(n===3){ noise(T(0),L(0.06),"bandpass",3800,1.2,0.9); V(0.06,0.05,420,1250,1600,0.18); V(0.11,0.17,290,2250,3000,0.24); }
+    else { noise(T(0),L(0.06),"bandpass",4800,1.2,0.85); V(0.06,0.14,560,920,2500,0.24); V(0.20,0.08,420,1300,1600,0.17,p*0.94); }
   }
+  else if(voice==="heartbeat"){ // organic lub-dub: S1 mitral/tricuspid, then S2 aortic/pulmonic
+    const gap=Math.min(0.27,beatDur()*0.42), sc=gap/0.27;
+    thump(time,0.135*sc,90,46,0.82,0.42,320);
+    thump(time+gap,0.095*sc,120,64,0.66,0.52,480);
+  }
+  else if(voice==="heart-sub") thump(time,0.065,100,58,0.65,0.35,350);
   else osc("sine",acc?1200:880,null,1); // fallback = beep
   const rec={nodes,g}; activeNodes.add(rec);
-  if(nodes[0]) nodes[0].onended=()=>{ activeNodes.delete(rec); try{g.disconnect();}catch(e){} };
+  let ended=0;
+  nodes.forEach(n=>{ n.onended=()=>{ if(++ended>=nodes.length){ activeNodes.delete(rec); try{g.disconnect();}catch(e){} } }; });
 }
 function isMutedBar(barIndex){
   if(state.mutedBars<=0) return false;
@@ -631,7 +657,7 @@ function processStep(t,idx){
       playClick(clickTime,state.voice,ACCENT_GAIN[accent]||0,accent==="f"?1.15:1.0,beatInBar);
       scheduleHaptic(clickTime,true);
       beatHistory.push(clickTime); if(beatHistory.length>24) beatHistory.shift();
-    } else if(accent!=="mute") playClick(clickTime,state.voice==="count"?"shaker":state.voice,0.28,0.8);
+    } else if(accent!=="mute") playClick(clickTime,(state.voice==="count"||state.voice==="malecount")?"shaker":state.voice==="heartbeat"?"heart-sub":state.voice,0.28,0.8);
   }
 }
 function scheduler(){

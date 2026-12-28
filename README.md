@@ -11,12 +11,12 @@
 - **Web App:** <https://metronome-webapp.vercel.app>
 - **Repository:** <https://github.com/manjayofficial01-ui/metronome-webapp>
 
-PULSE is a minimal, sample-accurate practice metronome for musicians. It runs entirely in the browser using a two-clock Web Audio scheduler so clicks stay steady even when the main thread is busy, and it ships 14 synthesized click voices plus 7 audio-clock-synced visual modes without loading a single external sample, library, or font.
+PULSE is a minimal, sample-accurate practice metronome for musicians. It runs entirely in the browser using a two-clock Web Audio scheduler so clicks stay steady even when the main thread is busy, and it ships 16 synthesized click voices plus 7 audio-clock-synced visual modes without loading a single external sample, library, or font.
 
 ## Features
 
 - **Sample-accurate timing** — 25 ms scheduler pump with 120 ms lookahead (1.5 s in background tabs); clicks are scheduled directly on `AudioContext.currentTime`.
-- **14 synthesized voices** — Beep, Wood, Rimshot, Mechanical, Claves, Digital, Cowbell, Hi-hat, Shaker, Clap, Kick, Marimba, Bell, and formant-synthesized Voice count (one / two / three / four).
+- **16 synthesized voices** — Beep, Wood, Rimshot, Mechanical, Claves, Digital, Cowbell, Hi-hat, Shaker, Clap, Kick, Marimba, Bell, formant-synthesized Voice count and Male Voice count (one / two / three / four, with a deeper baritone chest fundamental), and a two-part Heart Beat (lub-dub S1/S2 cardiac thump, tempo-scaled).
 - **7 visual indicators** — Dots, Pendulum, Ball, Counter, LED bar, Edge flash, and Flash-safe; all synced to the audible audio clock with adjustable visual/haptic offset and tap-along calibration.
 - **Practice tools** — Tap tempo, 20–400 BPM, meter 1–16, beat units, subdivisions (none / 8ths / triplet / 16ths), swing, per-beat accent pads, polyrhythms, audible/muted bar trainer, tempo ramp, and session timer.
 - **Flash-safety engineering** — WCAG 2.3.1-aware: at least 350 ms between flashes, at most 100 ms on-time, downbeats only above ~171 BPM, muted beats never flash, and reduced-motion support.
@@ -29,7 +29,7 @@ PULSE is a minimal, sample-accurate practice metronome for musicians. It runs en
 ![PULSE minimal ready state](docs/screenshots/01-minimal-ready.png)
 ![PULSE running with pendulum](docs/screenshots/02-pendulum-running.png)
 ![PULSE advanced practice tools](docs/screenshots/03-advanced-tools.png)
-![PULSE Night theme, LED bar and wood voice](docs/screenshots/04-led-voice.png)
+![PULSE Night theme, LED bar and Heart Beat voice](docs/screenshots/04-led-voice.png)
 ![PULSE mobile layout](docs/screenshots/05-mobile.png)
 
 ## Installation
@@ -89,13 +89,13 @@ metronome-webapp/
 The app has no external test runner. Verified behaviours include:
 
 - Audio-clock scheduling at exact 500.0 ms intervals at 120 BPM.
-- 14 voices rendered and loudness-calibrated without clipping.
+- 16 voices rendered and loudness-calibrated without clipping; Male Voice is measurably deeper than Voice count on all four words, and Heart Beat produces S1 on the beat with S2 at +0.21 s (120 BPM) while beat spacing stays exactly 500.0 ms.
 - Flash safety at 120 / 171 / 180 / 240 / 400 BPM: at most 3 flashes per 1 s window, at least 352 ms between flashes.
 - Zero horizontal overflow at 320–1280 px and at 200% zoom; WCAG 1.4.12 reflow 320/320; minimum text contrast above 4.5:1.
 - All 6 themes verified for WCAG text contrast (min 4.69:1), non-text border/spark contrast (>=3.18:1 and >=3.56:1), touch targets, zero horizontal overflow at 320–1280 px, 1.4.12 reflow 320/320, and persistence across reload.
 - State persistence without restoring transient running state, plus functional regression checks for polyrhythm, meter changes, muted bars, timer, ramp, and stall recovery.
 
-You can run a quick browser smoke check by starting HTTP serving, opening the app, tapping `TAP`, starting playback, and switching each of the 7 visual modes and 14 voices.
+You can run a quick browser smoke check by starting HTTP serving, opening the app, tapping `TAP`, starting playback, and switching each of the 7 visual modes and 16 voices.
 
 ## Privacy
 
