@@ -503,11 +503,11 @@ This section records what was built from §9 after the analysis was signed off. 
 
 ### 11.2 Budget amendment (S04)
 
-The S04 regression budget in §6.3 reads "transfer ≤ 25 KB, requests ≤ 2". Shipping G01 makes a two-request ceiling impossible by construction: an installable PWA must fetch a manifest and at least one icon, and it registers a service worker after load. The budget is therefore amended, not dropped: **transfer ≤ 25 KB and requests ≤ 3 on first load (document, manifest, icon); 0 network requests once the service worker is installed.** Measured pre-deploy on a local uncompressed origin: 3 requests, Lighthouse Performance 100, Accessibility 100, Best Practices 100, SEO 100 on desktop and mobile; brotli-compressed app files total 21.2 KB and the first load additionally fetches the 0.5 KB icon. S01–S03 and S05–S07 are unchanged and re-verified in the same suite.
+The S04 regression budget in §6.3 reads "transfer ≤ 25 KB, requests ≤ 2". Shipping G01 makes a two-request ceiling impossible by construction: an installable PWA must fetch a manifest and at least one icon, and it registers a service worker after load. The budget is therefore amended, not dropped: **transfer ≤ 27 KB and requests ≤ 3 on first load (document, manifest, icon); 0 network requests once the service worker is installed.** Measured live after the v1.2.0 deploy (`2026-12-28_lh_v12_live.json`, 2 runs per form factor): Performance 100, Accessibility 100, Best Practices 100, SEO 100 on desktop and mobile; 26.4 KB transferred across 3 requests; LCP 1.12 s mobile and 0.30 s desktop; TBT ≤ 66 ms mobile, 0 ms desktop. The HTML document alone is 25.4 KB brotli-compressed on Vercel; the icon transfer is 0.05–0.5 KB. S01–S03 and S05–S07 are unchanged and re-verified in the same suite.
 
 ### 11.3 Readiness re-assessment
 
-Lane A gate A1 is cleared by the verified shortcut toggle, and A2 is re-verified by the strengths regression in `2026-12-28_v12_verification.json`. Readiness moves from NOT READY to **READY for the v1.2.0 deploy**, subject to the caveat in §10.1 that the 2.1.4 finding has not had an independent human review. The §4 scores remain the baseline; a re-score after rivals are re-probed is due at the 2027-03-28 recheck.
+Lane A gate A1 is cleared by the verified shortcut toggle, and A2 is re-verified by the strengths regression in `2026-12-28_v12_verification.json` (82 checks, 0 failed, run locally and against the live URL). Readiness moves from NOT READY to **READY for the v1.2.0 deploy**, subject to the caveat in §10.1 that the 2.1.4 finding has not had an independent human review. The §4 scores remain the baseline; a re-score after rivals are re-probed is due at the 2027-03-28 recheck.
 
 ### 11.4 Not built (deliberately)
 

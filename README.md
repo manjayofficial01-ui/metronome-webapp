@@ -120,7 +120,7 @@ The app has no external test runner. Verified behaviours include:
 - **PWA** — service worker activates and controls the page; manifest lists 192 and 512 icons; reload with the network disabled serves and runs the app.
 - **Accessibility** — axe-core reports 0 violations in default, `More` open, and Classic-running states; `aria-prohibited-attr` incomplete cleared; text contrast ≥ 4.69:1 in all six themes; no control under 24 px; no horizontal overflow at 320–1280 px.
 - **Strengths regression** — flash gap ≥ 0.35 s at 120 and 400 BPM with ≤ 3 flashes per second; 400 BPM + 16ths + 5:4 polyrhythm reports `stalls 0`.
-- **Lighthouse (local, pre-deploy)** — Performance 100 / Accessibility 100 / Best Practices 100 / SEO 100 on desktop and mobile; 3 requests on first load (document, manifest, icon), 0 from cache once installed.
+- **Lighthouse (live, 2 runs per form factor)** — Performance 100 / Accessibility 100 / Best Practices 100 / SEO 100 on desktop and mobile; 26.4 KB transferred across 3 requests on first load (document, manifest, icon), 0 network requests once the service worker is installed; LCP 1.12 s mobile / 0.30 s desktop.
 - Audio-clock scheduling at exact 500.0 ms intervals at 120 BPM.
 - 16 voices rendered and loudness-calibrated without clipping; Male Voice is measurably deeper than Voice count on all four words, and Heart Beat produces S1 on the beat with S2 at +0.21 s (120 BPM) while beat spacing stays exactly 500.0 ms.
 - Flash safety at 120 / 171 / 180 / 240 / 400 BPM: at most 3 flashes per 1 s window, at least 352 ms between flashes.
