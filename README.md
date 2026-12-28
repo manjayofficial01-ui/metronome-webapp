@@ -20,6 +20,7 @@ PULSE is a minimal, sample-accurate practice metronome for musicians. It runs en
 - **7 visual indicators** — Dots, Pendulum, Ball, Counter, LED bar, Edge flash, and Flash-safe; all synced to the audible audio clock with adjustable visual/haptic offset and tap-along calibration.
 - **Practice tools** — Tap tempo, 20–400 BPM, meter 1–16, beat units, subdivisions (none / 8ths / triplet / 16ths), swing, per-beat accent pads, polyrhythms, audible/muted bar trainer, tempo ramp, and session timer.
 - **Flash-safety engineering** — WCAG 2.3.1-aware: at least 350 ms between flashes, at most 100 ms on-time, downbeats only above ~171 BPM, muted beats never flash, and reduced-motion support.
+- **6 curated color themes** — Warm (default), Ocean, Sage, Plum, Slate, and Night (dark). Each theme derives every neutral and accent from a single OKLCH anchor hue, keeps WCAG text contrast above 4.5:1, updates the favicon, and persists your choice locally. Switch from the header swatch button or the `Theme` swatches in `More`.
 - **Minimal first, deep on demand** — default view shows only tempo, transport, beat indicator, and four quick controls; everything else lives behind `More`.
 - **Keyboard shortcuts** — `Space` start/stop, `↑` / `↓` tempo, `T` tap tempo, `M` mute.
 
@@ -28,7 +29,7 @@ PULSE is a minimal, sample-accurate practice metronome for musicians. It runs en
 ![PULSE minimal ready state](docs/screenshots/01-minimal-ready.png)
 ![PULSE running with pendulum](docs/screenshots/02-pendulum-running.png)
 ![PULSE advanced practice tools](docs/screenshots/03-advanced-tools.png)
-![PULSE LED bar and wood voice](docs/screenshots/04-led-voice.png)
+![PULSE Night theme, LED bar and wood voice](docs/screenshots/04-led-voice.png)
 ![PULSE mobile layout](docs/screenshots/05-mobile.png)
 
 ## Installation
@@ -56,7 +57,7 @@ Then visit <http://localhost:8080> in your browser, or open `index.html` directl
 1. Set a tempo with the `−` / `+` buttons, type a BPM from 20 to 400, or press `T` / `TAP` repeatedly to tap in a tempo.
 2. Press `▶` (or `Space`) to start; press `■` to stop.
 3. Use the four quick controls for **Meter**, **Subdivision**, **Voice**, and **Volume**.
-4. Open `More` for accents, swing, polyrhythm, muted-bar practice, tempo ramp, timer, visual mode, offset calibration, haptics, and live clock diagnostics.
+4. Open `More` for theme swatches, accents, swing, polyrhythm, muted-bar practice, tempo ramp, timer, visual mode, offset calibration, haptics, and live clock diagnostics. Click the small swatch button in the header to cycle through the 6 themes at any time.
 5. If you practise through Bluetooth headphones or wireless speakers, use **Offset / Calibrate** to align the visual pulse with what you hear.
 
 ## Build from source
@@ -91,6 +92,7 @@ The app has no external test runner. Verified behaviours include:
 - 14 voices rendered and loudness-calibrated without clipping.
 - Flash safety at 120 / 171 / 180 / 240 / 400 BPM: at most 3 flashes per 1 s window, at least 352 ms between flashes.
 - Zero horizontal overflow at 320–1280 px and at 200% zoom; WCAG 1.4.12 reflow 320/320; minimum text contrast above 4.5:1.
+- All 6 themes verified for WCAG text contrast (min 4.69:1), non-text border/spark contrast (>=3.18:1 and >=3.56:1), touch targets, zero horizontal overflow at 320–1280 px, 1.4.12 reflow 320/320, and persistence across reload.
 - State persistence without restoring transient running state, plus functional regression checks for polyrhythm, meter changes, muted bars, timer, ramp, and stall recovery.
 
 You can run a quick browser smoke check by starting HTTP serving, opening the app, tapping `TAP`, starting playback, and switching each of the 7 visual modes and 14 voices.

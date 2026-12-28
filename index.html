@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PULSE — Metronome</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F9F5F3'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23EA580C'/%3E%3C/svg%3E">
+<link id="favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F9F5F3'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23EA580C'/%3E%3C/svg%3E">
 <style>
 :root{
   color-scheme:light;
@@ -52,6 +52,100 @@
   --track-caps:0.08em;
   --motion-fast:120ms; --motion-base:200ms;
 }
+/* Curated themes: one anchor hue per theme, all neutrals tinted from that hue in OKLCH.
+   Warm is the default; every theme keeps semantic role tokens and >=4.5:1 text contrast. */
+:root[data-theme="warm"]{
+  --hue-brand:41;
+  --n-50:#F9F5F3; --n-50:oklch(0.972 0.005 var(--hue-brand));
+  --n-0:#FFFFFE;  --n-0:oklch(1.000 0.002 var(--hue-brand));
+  --n-100:#F6F1EF; --n-100:oklch(0.961 0.006 var(--hue-brand));
+  --n-200:#E9E1DE; --n-200:oklch(0.915 0.010 var(--hue-brand));
+  --n-500:#968C88; --n-500:oklch(0.655 0.014 var(--hue-brand));
+  --n-700:#6D625E; --n-700:oklch(0.505 0.016 var(--hue-brand));
+  --n-800:#3A302D; --n-800:oklch(0.320 0.016 var(--hue-brand));
+  --n-900:#1E1613; --n-900:oklch(0.210 0.014 var(--hue-brand));
+  --brand-50:#FFF1E8; --brand-50:oklch(0.966 0.019 55);
+  --brand-500:#EA580C; --brand-500:oklch(0.6461 0.1943 41.1);
+  --brand-600:#C2410C; --brand-600:oklch(0.5534 0.1739 38.4);
+  --brand-on:#FEFBFA; --brand-on:oklch(0.990 0.003 var(--hue-brand));
+}
+:root[data-theme="ocean"]{
+  --hue-brand:248;
+  --n-50:#F3F6FA; --n-50:oklch(0.972 0.006 var(--hue-brand));
+  --n-0:#FEFFFF;  --n-0:oklch(1 0.002 var(--hue-brand));
+  --n-100:#EEF2F7; --n-100:oklch(0.96 0.008 var(--hue-brand));
+  --n-200:#DBE3EB; --n-200:oklch(0.912 0.014 var(--hue-brand));
+  --n-500:#7F8993; --n-500:oklch(0.625 0.02 var(--hue-brand));
+  --n-700:#57626D; --n-700:oklch(0.49 0.022 var(--hue-brand));
+  --n-800:#38424C; --n-800:oklch(0.34 0.022 var(--hue-brand));
+  --n-900:#121A22; --n-900:oklch(0.215 0.02 var(--hue-brand));
+  --brand-50:#E5F2FF; --brand-50:oklch(0.955 0.022 250);
+  --brand-500:#0079DB; --brand-500:oklch(0.575 0.175 252);
+  --brand-600:#005CAF; --brand-600:oklch(0.475 0.155 252);
+  --brand-on:#FAFCFE; --brand-on:oklch(0.99 0.004 var(--hue-brand));
+}
+:root[data-theme="sage"]{
+  --hue-brand:150;
+  --n-50:#F3F7F4; --n-50:oklch(0.972 0.005 var(--hue-brand));
+  --n-0:#FEFFFE;  --n-0:oklch(1 0.002 var(--hue-brand));
+  --n-100:#EEF3EF; --n-100:oklch(0.959 0.007 var(--hue-brand));
+  --n-200:#DCE4DD; --n-200:oklch(0.91 0.012 var(--hue-brand));
+  --n-500:#7F8980; --n-500:oklch(0.62 0.018 var(--hue-brand));
+  --n-700:#58625A; --n-700:oklch(0.485 0.018 var(--hue-brand));
+  --n-800:#38423A; --n-800:oklch(0.335 0.018 var(--hue-brand));
+  --n-900:#141C16; --n-900:oklch(0.215 0.016 var(--hue-brand));
+  --brand-50:#E6F5E8; --brand-50:oklch(0.955 0.022 150);
+  --brand-500:#338A4C; --brand-500:oklch(0.565 0.125 150);
+  --brand-600:#1B6734; --brand-600:oklch(0.455 0.11 150);
+  --brand-on:#FAFCFB; --brand-on:oklch(0.99 0.003 var(--hue-brand));
+}
+:root[data-theme="plum"]{
+  --hue-brand:305;
+  --n-50:#F7F5F9; --n-50:oklch(0.972 0.006 var(--hue-brand));
+  --n-0:#FFFFFF;  --n-0:oklch(1 0.002 var(--hue-brand));
+  --n-100:#F3F0F6; --n-100:oklch(0.96 0.008 var(--hue-brand));
+  --n-200:#E4E0E9; --n-200:oklch(0.913 0.013 var(--hue-brand));
+  --n-500:#8B8792; --n-500:oklch(0.63 0.018 var(--hue-brand));
+  --n-700:#645F6B; --n-700:oklch(0.495 0.02 var(--hue-brand));
+  --n-800:#423C49; --n-800:oklch(0.34 0.02 var(--hue-brand));
+  --n-900:#1C1921; --n-900:oklch(0.22 0.018 var(--hue-brand));
+  --brand-50:#F5EFFD; --brand-50:oklch(0.96 0.02 305);
+  --brand-500:#8E51C7; --brand-500:oklch(0.56 0.18 305);
+  --brand-600:#6E3B9D; --brand-600:oklch(0.465 0.155 305);
+  --brand-on:#FCFBFE; --brand-on:oklch(0.99 0.004 var(--hue-brand));
+}
+:root[data-theme="slate"]{
+  --hue-brand:260;
+  --n-50:#F4F6F8; --n-50:oklch(0.972 0.003 var(--hue-brand));
+  --n-0:#FFFFFF;  --n-0:oklch(1 0.001 var(--hue-brand));
+  --n-100:#EFF1F4; --n-100:oklch(0.958 0.004 var(--hue-brand));
+  --n-200:#DFE1E5; --n-200:oklch(0.91 0.006 var(--hue-brand));
+  --n-500:#85888D; --n-500:oklch(0.625 0.008 var(--hue-brand));
+  --n-700:#5E6165; --n-700:oklch(0.49 0.008 var(--hue-brand));
+  --n-800:#3B3E42; --n-800:oklch(0.335 0.008 var(--hue-brand));
+  --n-900:#171A1D; --n-900:oklch(0.215 0.008 var(--hue-brand));
+  --brand-50:#EEF0F4; --brand-50:oklch(0.955 0.006 260);
+  --brand-500:#4C5057; --brand-500:oklch(0.43 0.012 260);
+  --brand-600:#32363B; --brand-600:oklch(0.33 0.01 260);
+  --brand-on:#FBFCFD; --brand-on:oklch(0.99 0.002 var(--hue-brand));
+}
+:root[data-theme="night"]{
+  color-scheme:dark;
+  --hue-brand:41;
+  --n-50:#140E0B; --n-50:oklch(0.17 0.012 var(--hue-brand));
+  --n-0:#221A17;  --n-0:oklch(0.225 0.014 var(--hue-brand));
+  --n-100:#2C231F; --n-100:oklch(0.265 0.016 var(--hue-brand));
+  --n-200:#423632; --n-200:oklch(0.345 0.018 var(--hue-brand));
+  --n-500:#7B6D67; --n-500:oklch(0.545 0.02 var(--hue-brand));
+  --n-700:#B9AEAA; --n-700:oklch(0.76 0.014 var(--hue-brand));
+  --n-800:#E2D9D5; --n-800:oklch(0.87 0.01 var(--hue-brand));
+  --n-900:#F7F2F0; --n-900:oklch(0.965 0.006 var(--hue-brand));
+  --brand-50:#3B2922; --brand-50:oklch(0.3 0.03 41);
+  --brand-500:#FA7A48; --brand-500:oklch(0.72 0.17 41);
+  --brand-600:#FB8559; --brand-600:oklch(0.74 0.155 41);
+  --brand-on:#16100E; --brand-on:oklch(0.18 0.012 var(--hue-brand));
+  --action-active-on:var(--n-50);
+}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
 body{background:var(--surface-canvas);color:var(--text-primary);line-height:1.5;
@@ -69,6 +163,15 @@ header{display:flex;align-items:center;justify-content:space-between;gap:var(--s
   letter-spacing:var(--track-caps);color:var(--text-secondary)}
 .led{width:6px;height:6px;border-radius:var(--radius-pill);background:var(--text-secondary);flex:none}
 .led.on{background:var(--accent-spark);box-shadow:0 0 0 var(--space-1) var(--accent-tint)}
+.header-right{display:flex;align-items:center;gap:var(--space-2)}
+.theme-btn{width:2.25rem;height:2.25rem;border-radius:var(--radius-pill);border:1px solid var(--border-subtle);
+  background:var(--surface-raised);display:grid;place-items:center;padding:0;flex:none;
+  transition:border-color var(--motion-fast),transform var(--motion-fast)}
+.theme-btn:hover{border-color:var(--text-primary)}
+.theme-btn:active{transform:scale(.96)}
+.theme-dot{width:1rem;height:1rem;border-radius:var(--radius-pill);display:block;
+  background:linear-gradient(135deg,var(--accent-spark) 50%,var(--surface-subtle) 50%);
+  box-shadow:0 0 0 1px var(--border-control)}
 .card{background:var(--surface-raised);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);
   padding:var(--space-8) var(--space-5) var(--space-5)}
 .tempo{display:flex;align-items:center;justify-content:center;gap:var(--space-3);margin-bottom:var(--space-8)}
@@ -160,6 +263,13 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid 
 .row:first-of-type{border-top:0}
 .row .k{font-size:var(--type-body);color:var(--text-secondary)}
 .row .v{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;min-inline-size:0}
+.theme-swatches{display:flex;flex-wrap:wrap;gap:var(--space-1)}
+.swatch{width:2.375rem;height:2rem;border-radius:var(--radius-sm);border:1px solid var(--border-control);
+  background:var(--swatch-bg);padding:0;display:grid;place-items:center;flex:none;
+  transition:transform var(--motion-fast),box-shadow var(--motion-fast)}
+.swatch::after{content:"";width:0.75rem;height:0.75rem;border-radius:var(--radius-pill);background:var(--swatch-accent)}
+.swatch:hover{transform:translateY(-1px)}
+.swatch.active{box-shadow:0 0 0 2px var(--accent-focus);border-color:var(--accent-focus)}
 .pair{display:inline-flex;align-items:center;gap:var(--space-1);flex-wrap:wrap;max-inline-size:100%;min-inline-size:0}
 .seg{display:flex;flex-wrap:wrap;background:var(--surface-subtle);border-radius:var(--radius-md);
   padding:var(--space-1);gap:var(--space-1)}
@@ -229,7 +339,10 @@ kbd{font-family:var(--font-mono);background:var(--surface-raised);border:1px sol
 <div class="wrap">
   <header>
     <span class="logo">PULSE</span>
-    <span class="status" role="status" aria-live="polite"><span class="led" id="led"></span><span id="statusText">READY</span></span>
+    <div class="header-right">
+      <span class="status" role="status" aria-live="polite"><span class="led" id="led"></span><span id="statusText">READY</span></span>
+      <button class="theme-btn" id="themeBtn" title="Cycle color theme" aria-label="Color theme"><span class="theme-dot"></span></button>
+    </div>
   </header>
 
   <main class="card">
@@ -300,6 +413,7 @@ kbd{font-family:var(--font-mono);background:var(--surface-raised);border:1px sol
 
     <button class="more-toggle" id="moreBtn" aria-expanded="false">More ▾</button>
     <div class="more" id="morePanel">
+      <div class="row"><span class="k">Theme</span><div class="v"><div class="theme-swatches" id="themeSwatches" role="group" aria-label="Color theme"></div></div></div>
       <div class="row"><span class="k">Accents</span><div class="pads" id="accentPads"></div></div>
       <div class="row"><span class="k">Swing</span><div class="v"><input type="range" id="swingSlider" min="0" max="70" value="0" aria-label="Swing"><span class="inline" id="swingLabel">0%</span></div></div>
       <div class="row"><span class="k">Polyrhythm</span><div class="v"><select id="polySelect" aria-label="Polyrhythm"><option value="off">Off</option><option value="3:2">3 over 2</option><option value="3:4">3 over 4</option><option value="4:5">4 over 5</option><option value="5:4">5 over 4</option></select></div></div>
@@ -327,16 +441,25 @@ const $ = id => document.getElementById(id);
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 const ACCENTS = ["f","mf","p","mute"];
 const ACCENT_GAIN = {f:1.0, mf:0.65, p:0.35, mute:0};
+const THEMES = [
+  {id:"warm",  name:"Warm",  bg:"#F9F5F3", accent:"#EA580C", icon:"%23EA580C"},
+  {id:"ocean", name:"Ocean", bg:"#F3F6FA", accent:"#0079DB", icon:"%230079DB"},
+  {id:"sage",  name:"Sage",  bg:"#F3F7F4", accent:"#338A4C", icon:"%23338A4C"},
+  {id:"plum",  name:"Plum",  bg:"#F7F5F9", accent:"#8E51C7", icon:"%238E51C7"},
+  {id:"slate", name:"Slate", bg:"#F4F6F8", accent:"#4C5057", icon:"%234C5057"},
+  {id:"night", name:"Night", bg:"#221A17", accent:"#FA7A48", icon:"%23FA7A48"}
+];
 const STORE_KEY = "pulse-metronome-minimal-v1";
 
 const state = {
   bpm:120, beatsPerBar:4, beatUnit:1, subdiv:2, voice:"beep", swing:0, volume:0.8,
   accents:["f","mf","mf","mf"], poly:"off", audibleBars:1, mutedBars:1,
   rampEnabled:false, rampStart:60, rampTarget:180, rampStep:5, rampEvery:4,
-  timerMin:0, visualMode:"dots", visualOffsetMs:0, haptics:false, muted:false, running:false
+  timerMin:0, visualMode:"dots", visualOffsetMs:0, haptics:false, muted:false, running:false, theme:"warm"
 };
 try { const saved=JSON.parse(localStorage.getItem(STORE_KEY)||"null"); if(saved) Object.assign(state,saved); } catch(e){}
 state.running=false; // transient runtime state must never be restored from storage
+if(!THEMES.some(t=>t.id===state.theme)) state.theme="warm";
 const save=()=>{ try{ const {running, ...persisted}=state; localStorage.setItem(STORE_KEY,JSON.stringify(persisted)); }catch(e){} };
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),2400); }
 
@@ -686,8 +809,36 @@ function tapTempo(){
   }
 }
 function setBpm(v){ state.bpm=clamp(Math.round(Number(v)||120),20,400); syncTempoUI(); save(); }
+function applyTheme(id,announce){
+  const t=THEMES.find(x=>x.id===id)||THEMES[0];
+  state.theme=t.id;
+  document.documentElement.dataset.theme=t.id;
+  const icon=$("favicon");
+  if(icon) icon.href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='"+t.bg+"'/%3E%3Ccircle cx='16' cy='16' r='7' fill='"+t.icon+"'/%3E%3C/svg%3E";
+  $("themeBtn").setAttribute("aria-label","Color theme: "+t.name+". Click for next theme");
+  $("themeBtn").title="Theme: "+t.name+" (click to cycle)";
+  document.querySelectorAll("#themeSwatches .swatch").forEach(b=>{
+    const active=b.dataset.theme===t.id;
+    b.classList.toggle("active",active); b.setAttribute("aria-pressed",String(active));
+  });
+  save();
+  if(announce) toast("Theme: "+t.name);
+}
+function renderThemeSwatches(){
+  const box=$("themeSwatches"); box.innerHTML="";
+  THEMES.forEach(t=>{
+    const b=document.createElement("button");
+    b.className="swatch"; b.dataset.theme=t.id;
+    b.style.setProperty("--swatch-bg",t.bg);
+    b.style.setProperty("--swatch-accent",t.accent);
+    b.title=t.name; b.setAttribute("aria-label",t.name+" theme");
+    b.onclick=()=>applyTheme(t.id,true);
+    box.appendChild(b);
+  });
+}
 
 // Wiring
+$("themeBtn").onclick=()=>applyTheme(THEMES[(THEMES.findIndex(t=>t.id===state.theme)+1)%THEMES.length].id,true);
 $("playBtn").onclick=toggleRun;
 $("tapBtn").onclick=tapTempo;
 $("bpmDown").onclick=()=>setBpm(state.bpm-1);
@@ -768,6 +919,7 @@ document.addEventListener("keydown",e=>{
 });
 
 // Initialise
+renderThemeSwatches(); applyTheme(state.theme,false);
 syncTempoUI(); renderControls(); updateTransportUI();
 $("beatsInput").value=state.beatsPerBar; $("unitSelect").value=String(state.beatUnit);
 $("subdivSelect").value=String(state.subdiv); $("voiceSelect").value=state.voice;
@@ -784,7 +936,7 @@ document.querySelectorAll("#visualSeg button").forEach(b=>b.classList.toggle("ac
 requestAnimationFrame(draw);
 
 window.PULSE_DEBUG=()=>({state:{running:state.running,bpm:state.bpm,subdiv:state.subdiv,beatsPerBar:state.beatsPerBar,
-  audibleBars:state.audibleBars,mutedBars:state.mutedBars,visualMode:state.visualMode,visualOffsetMs:state.visualOffsetMs},
+  audibleBars:state.audibleBars,mutedBars:state.mutedBars,visualMode:state.visualMode,visualOffsetMs:state.visualOffsetMs,theme:state.theme},
   ctx:ctx?{state:ctx.state,currentTime:ctx.currentTime,sampleRate:ctx.sampleRate,baseLatency:ctx.baseLatency,
     outputLatency:ctx.outputLatency,timestamp:typeof ctx.getOutputTimestamp==="function"?ctx.getOutputTimestamp():null}:null,
   audibleAudioTime:audibleAudioTime(),queue:eventQueue.length,lastEvent:lastVisualEvent,lastFlashAudio:lastFlashAudio});
