@@ -1,0 +1,7 @@
+node_modules
+dist
+.git
+.workbuddy-ai
+output
+.vercel
+.env*

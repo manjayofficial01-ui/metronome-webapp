@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+.workbuddy-ai/
+.perch/
+output/
+
+.vercel
+.env*

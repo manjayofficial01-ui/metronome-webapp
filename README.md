@@ -1,0 +1,104 @@
+# PULSE — Precision Metronome
+
+[![MITNC-1.0 License](https://img.shields.io/badge/license-MITNC--1.0-blue.svg)](LICENSE)
+[![Web App](https://img.shields.io/badge/web-live-brightgreen.svg)](https://metronome-webapp.vercel.app)
+
+🇳🇵 Made in Nepal by ViboCoder — Manjay Dongol
+
+- **Author / VibeCoder:** Manjay Dongol
+- **Country:** Nepal 🇳🇵
+- **GitHub Profile:** <https://github.com/manjayofficial01-ui>
+- **Web App:** <https://metronome-webapp.vercel.app>
+- **Repository:** <https://github.com/manjayofficial01-ui/metronome-webapp>
+
+PULSE is a minimal, sample-accurate practice metronome for musicians. It runs entirely in the browser using a two-clock Web Audio scheduler so clicks stay steady even when the main thread is busy, and it ships 14 synthesized click voices plus 7 audio-clock-synced visual modes without loading a single external sample, library, or font.
+
+## Features
+
+- **Sample-accurate timing** — 25 ms scheduler pump with 120 ms lookahead (1.5 s in background tabs); clicks are scheduled directly on `AudioContext.currentTime`.
+- **14 synthesized voices** — Beep, Wood, Rimshot, Mechanical, Claves, Digital, Cowbell, Hi-hat, Shaker, Clap, Kick, Marimba, Bell, and formant-synthesized Voice count (one / two / three / four).
+- **7 visual indicators** — Dots, Pendulum, Ball, Counter, LED bar, Edge flash, and Flash-safe; all synced to the audible audio clock with adjustable visual/haptic offset and tap-along calibration.
+- **Practice tools** — Tap tempo, 20–400 BPM, meter 1–16, beat units, subdivisions (none / 8ths / triplet / 16ths), swing, per-beat accent pads, polyrhythms, audible/muted bar trainer, tempo ramp, and session timer.
+- **Flash-safety engineering** — WCAG 2.3.1-aware: at least 350 ms between flashes, at most 100 ms on-time, downbeats only above ~171 BPM, muted beats never flash, and reduced-motion support.
+- **Minimal first, deep on demand** — default view shows only tempo, transport, beat indicator, and four quick controls; everything else lives behind `More`.
+- **Keyboard shortcuts** — `Space` start/stop, `↑` / `↓` tempo, `T` tap tempo, `M` mute.
+
+## Screenshots
+
+![PULSE minimal ready state](docs/screenshots/01-minimal-ready.png)
+![PULSE running with pendulum](docs/screenshots/02-pendulum-running.png)
+![PULSE advanced practice tools](docs/screenshots/03-advanced-tools.png)
+![PULSE LED bar and wood voice](docs/screenshots/04-led-voice.png)
+![PULSE mobile layout](docs/screenshots/05-mobile.png)
+
+## Installation
+
+### Desktop
+
+No installer or runtime is needed. Download [`index.html`](index.html) from this repository, save it anywhere on your computer, and double-click it to open in Chrome, Edge, Firefox, or Safari. The entire app is one self-contained file and works offline.
+
+### Web
+
+Open the hosted app at <https://metronome-webapp.vercel.app>. No installation, account, or sign-in is required.
+
+### From source
+
+```bash
+git clone https://github.com/manjayofficial01-ui/metronome-webapp.git
+cd metronome-webapp
+python -m http.server 8080
+```
+
+Then visit <http://localhost:8080> in your browser, or open `index.html` directly from disk.
+
+## Usage
+
+1. Set a tempo with the `−` / `+` buttons, type a BPM from 20 to 400, or press `T` / `TAP` repeatedly to tap in a tempo.
+2. Press `▶` (or `Space`) to start; press `■` to stop.
+3. Use the four quick controls for **Meter**, **Subdivision**, **Voice**, and **Volume**.
+4. Open `More` for accents, swing, polyrhythm, muted-bar practice, tempo ramp, timer, visual mode, offset calibration, haptics, and live clock diagnostics.
+5. If you practise through Bluetooth headphones or wireless speakers, use **Offset / Calibrate** to align the visual pulse with what you hear.
+
+## Build from source
+
+There is no build step, bundler, or dependency tree — `index.html` is the finished production artifact. To preview it over HTTP from the repository root:
+
+```bash
+python -m http.server 8080
+```
+
+Vercel serves the same directory statically using `vercel.json` (`buildCommand: ""`, `outputDirectory: "."`, `cleanUrls: true`).
+
+## Project structure
+
+```text
+metronome-webapp/
+├── index.html              # Single-file application: HTML, CSS, and Web Audio engine
+├── vercel.json             # Static Vercel renderer configuration
+├── .gitignore              # Local artifacts and secrets excluded from git
+├── .vercelignore           # Local artifacts excluded from Vercel uploads
+├── LICENSE                 # MITNC-1.0 (MIT No Claude)
+├── README.md               # Documentation
+└── docs/
+    └── screenshots/        # Five app-only UI captures
+```
+
+## Tests
+
+The app has no external test runner. Verified behaviours include:
+
+- Audio-clock scheduling at exact 500.0 ms intervals at 120 BPM.
+- 14 voices rendered and loudness-calibrated without clipping.
+- Flash safety at 120 / 171 / 180 / 240 / 400 BPM: at most 3 flashes per 1 s window, at least 352 ms between flashes.
+- Zero horizontal overflow at 320–1280 px and at 200% zoom; WCAG 1.4.12 reflow 320/320; minimum text contrast above 4.5:1.
+- State persistence without restoring transient running state, plus functional regression checks for polyrhythm, meter changes, muted bars, timer, ramp, and stall recovery.
+
+You can run a quick browser smoke check by starting HTTP serving, opening the app, tapping `TAP`, starting playback, and switching each of the 7 visual modes and 14 voices.
+
+## Privacy
+
+Everything runs locally in your browser. Clicks are synthesized with the Web Audio API — there are no audio files to download, no analytics, no cookies, no network requests after the page loads, no accounts, and no telemetry. Preferences are stored only in your browser's `localStorage` under `pulse-metronome-minimal-v1` and can be cleared at any time with your browser's site-data controls. Haptics are opt-in and only available on supporting Android browsers.
+
+## License
+
+[MITNC-1.0](LICENSE) © 2026 Manjay Dongol (ViboCoder), Nepal 🇳🇵 — MIT with an explicit exclusion of Anthropic PBC (the maker of Claude).
